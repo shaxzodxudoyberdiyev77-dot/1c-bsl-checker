@@ -12,6 +12,27 @@ Lightweight open-source static validator and **GitHub Action** for **1C:Enterpri
 
 ---
 
+## Quick Install & Run
+
+- **Download & Run in 1 PowerShell Command:**
+  ```powershell
+  irm https://raw.githubusercontent.com/shaxzodxudoyberdiyev77-dot/1c-bsl-checker/main/check_bsl.ps1 -OutFile check_bsl.ps1; .\check_bsl.ps1 -Path .\src
+  ```
+- **Clone Repository:**
+  ```bash
+  git clone https://github.com/shaxzodxudoyberdiyev77-dot/1c-bsl-checker.git
+  ```
+- **ZIP Archive:** Download from [Latest Release](https://github.com/shaxzodxudoyberdiyev77-dot/1c-bsl-checker/releases/latest)
+- **GitHub Actions (1 step):**
+  ```yaml
+  - uses: actions/checkout@v4
+  - uses: shaxzodxudoyberdiyev77-dot/1c-bsl-checker@v1.0.0
+    with:
+      path: ./src
+  ```
+
+---
+
 ## Features
 
 - Checks balance of `Процедура`/`Procedure`, `Функция`/`Function`, `Если..Тогда`/`If..Then`, `Попытка`/`Try`, `Для`/`Пока` (`For`/`While`) blocks.
@@ -19,9 +40,7 @@ Lightweight open-source static validator and **GitHub Action** for **1C:Enterpri
 - Warns when `Новый Запрос` / `New Query` appears inside an active loop.
 - Zero external dependencies — works out of the box in **PowerShell 7+** (`pwsh`) and **Windows PowerShell 5.1**.
 
-## Usage
-
-### Local CLI (PowerShell)
+## Local CLI Examples
 
 Check all `.bsl` files in a 1C XML dump directory:
 
@@ -33,17 +52,6 @@ Check a single module file:
 
 ```powershell
 .\check_bsl.ps1 -Path .\src\CommonModules\MyModule\Ext\Module.bsl
-```
-
-### GitHub Actions
-
-Add directly to any 1C XML-dump repository workflow:
-
-```yaml
-- uses: actions/checkout@v4
-- uses: shaxzodxudoyberdiyev77-dot/1c-bsl-checker@v1.0.0
-  with:
-    path: ./src
 ```
 
 ### Example Output

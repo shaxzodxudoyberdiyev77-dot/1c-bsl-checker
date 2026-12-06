@@ -1,47 +1,60 @@
 # 1c-bsl-checker
 
-Lightweight open-source static validator for 1C:Enterprise 8.3 (`.bsl`) modules: checks control-flow block balance and detects queries inside loops.
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+Lightweight open-source static validator and **GitHub Action** for **1C:Enterprise 8.3 (`.bsl`)** source modules.
+
+---
+
+- **English:** Validate 1C:Enterprise `.bsl` control-flow block balance and catch queries inside loops locally or in GitHub Actions CI — without launching the heavy 1C Configurator.
+- **Русский:** Быстрая проверка баланса блоков (`Процедура/Функция/Если/Попытка/Цикл`) и поиск запросов в цикле (`Новый Запрос`) в модулях **1С:Предприятие 8.3 (BSL)** из XML-выгрузки.
+- **O'zbekcha:** 1C:Enterprise 8.3 (`.bsl`) modullarida bloklar balansini (`Процедура`, `Функция`, `Если`, `Попытка`, `Цикл`) va sikl ichidagi so'rovlarni avtomatik tekshiruvchi ochiq PowerShell skript va GitHub Action.
+
+---
 
 ## Features
 
-- **Control-flow block balance check** for both Russian and English BSL syntax:
-  - `Процедура` / `КонецПроцедуры` (`Procedure` / `EndProcedure`)
-  - `Функция` / `КонецФункции` (`Function` / `EndFunction`)
-  - `Если ... Тогда` / `КонецЕсли` (`If ... Then` / `EndIf`)
-  - `Попытка` / `КонецПопытки` (`Try` / `EndTry`)
-  - `Для / Пока ... Цикл` / `КонецЦикла` (`For / While ... Do` / `EndDo`)
-- **Query-in-loop detection**: emits a warning when `Новый Запрос` or `New Query` is found inside an active loop block.
-- **Zero external dependencies**: runs directly in PowerShell (Windows PowerShell 5.1+ and PowerShell 7+ / `pwsh`) without launching 1C Configurator.
-- **CI-friendly exit codes**: exits with `0` if all checked files are balanced, or `1` if any unbalanced block errors are found.
+- Checks balance of `Процедура`/`Procedure`, `Функция`/`Function`, `Если..Тогда`/`If..Then`, `Попытка`/`Try`, `Для`/`Пока` (`For`/`While`) blocks.
+- Ignores comments (`//`), multi-line query strings (`|`), preprocessor directives (`#`), and string literals (`"..."`).
+- Warns when `Новый Запрос` / `New Query` appears inside an active loop.
+- Zero external dependencies — works out of the box in **PowerShell 7+** (`pwsh`) and **Windows PowerShell 5.1**.
 
 ## Usage
 
-Validate a single `.bsl` file:
+### Local CLI (PowerShell)
+
+Check all `.bsl` files in a 1C XML dump directory:
 
 ```powershell
-pwsh ./check_bsl.ps1 -Path ./src/CommonModules/MyModule/Ext/Module.bsl
+.\check_bsl.ps1 -Path .\src
 ```
 
-Validate all `.bsl` files recursively in an exported 1C XML configuration dump directory:
+Check a single module file:
 
 ```powershell
-pwsh ./check_bsl.ps1 -Path ./src
+.\check_bsl.ps1 -Path .\src\CommonModules\MyModule\Ext\Module.bsl
 ```
 
-On Windows PowerShell:
+### GitHub Actions
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\check_bsl.ps1 -Path .\src
+Add directly to any 1C XML-dump repository workflow:
+
+```yaml
+- uses: actions/checkout@v4
+- uses: shaxzodxudoyberdiyev77-dot/1c-bsl-checker@v1.0.0
+  with:
+    path: ./src
 ```
 
 ### Example Output
 
 ```text
-C:\project\src\CommonModules\Orders\Ext\Module.bsl -> OK (142 lines)
-WARNING: C:\project\src\Documents\Order\Ext\ObjectModule.bsl:48 -> Possible query in loop detected
-check_bsl.ps1 : C:\project\src\Catalogs\Items\Ext\ManagerModule.bsl -> Unbalanced blocks (Proc:0 Func:0 If:1 Try:0 Loop:0)
+C:\repo\CommonModules\MyModule\Ext\Module.bsl -> OK (245 lines)
+WARNING: C:\repo\Documents\Order\Ext\ObjectModule.bsl:112 -> Possible query in loop detected
 ```
+
+Exit code is `0` when all modules are balanced, or `1` if an unbalanced block is found.
 
 ## License
 
-MIT License — see [LICENSE](LICENSE).
+MIT

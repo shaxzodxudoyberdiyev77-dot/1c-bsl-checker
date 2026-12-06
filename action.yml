@@ -1,0 +1,17 @@
+name: '1C BSL Checker'
+description: 'Check 1C:Enterprise (.bsl) modules for unbalanced control-flow blocks and query-in-loop anti-patterns.'
+author: 'Shaxzod Xudoyberdiyev'
+
+inputs:
+  path:
+    description: 'Path to a .bsl file or directory containing .bsl files'
+    required: false
+    default: '.'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Run 1C BSL Checker
+      shell: pwsh
+      run: |
+        & "${{ github.action_path }}/check_bsl.ps1" -Path "${{ inputs.path }}"
